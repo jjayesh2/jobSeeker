@@ -59,6 +59,9 @@ public class UserDao {
     private static final String SQL_RESET_LOGIN_FAILURES =
             "UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?";
 
+    private static final String SQL_REQUEST_DELETION =
+            "UPDATE users SET status = 'DELETION_REQUESTED', deletion_requested_at = ? WHERE id = ?";
+
     /**
      * Checks whether an email address already exists using an active transaction Connection.
      */
@@ -209,6 +212,18 @@ public class UserDao {
         } catch (SQLException ex) {
             LOGGER.log(Level.SEVERE, "Failed resetting login failure count.", ex);
             throw new DataAccessException("Unable to process login right now.", ex);
+        }
+    }
+
+    public void requestAccountDeletion(long userId, Instant requestedAt) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_REQUEST_DELETION)) {
+            ps.setTimestamp(1, Timestamp.from(requestedAt));
+            ps.setLong(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed marking account deletion request.", ex);
+            throw new DataAccessException("Unable to process account deletion request right now.", ex);
         }
     }
 

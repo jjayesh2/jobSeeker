@@ -14,6 +14,7 @@ public final class EnvConfig {
     public static final String MAIL_APP_PASSWORD = "JOBCONNECT_MAIL_APP_PASSWORD";
     public static final String OTP_SECRET_KEY = "JOBCONNECT_OTP_SECRET";
     public static final String COOKIE_SECURE = "JOBCONNECT_COOKIE_SECURE";
+    public static final String UPLOAD_DIR = "JOBCONNECT_UPLOAD_DIR";
 
     private EnvConfig() {
         // Utility class; prevent instantiation

@@ -1,8 +1,12 @@
 package com.jobconnect.util;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -51,12 +55,33 @@ public final class CsrfUtil {
      * Validates the submitted _csrf parameter against the token stored in the user's session.
      */
     public static boolean isValid(HttpServletRequest request) {
+        return isValidTokenValue(request, request.getParameter(REQUEST_PARAM));
+    }
+
+    /**
+     * Validates _csrf on multipart/form-data requests (reads parameter or multipart Part).
+     */
+    public static boolean isValidMultipart(HttpServletRequest request) throws IOException, ServletException {
+        String param = request.getParameter(REQUEST_PARAM);
+        if (param != null) {
+            return isValidTokenValue(request, param);
+        }
+        Part csrfPart = request.getPart(REQUEST_PARAM);
+        if (csrfPart == null) {
+            return false;
+        }
+        try (InputStream in = csrfPart.getInputStream()) {
+            String value = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+            return isValidTokenValue(request, value);
+        }
+    }
+
+    private static boolean isValidTokenValue(HttpServletRequest request, String submitted) {
         HttpSession session = request.getSession(false);
         if (session == null) {
             return false;
         }
         Object sessionObj = session.getAttribute(SESSION_ATTR);
-        String submitted = request.getParameter(REQUEST_PARAM);
         if (!(sessionObj instanceof String expected) || submitted == null) {
             return false;
         }
