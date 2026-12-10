@@ -39,7 +39,8 @@ public class AuthAndRoleFilter implements Filter {
         Role requiredRole = getRequiredRole(path);
         boolean requiresLogin = requiredRole != null
                 || "/dashboard".equals(path)
-                || "/logout".equals(path);
+                || "/logout".equals(path)
+                || path.startsWith("/resume/");
 
         if (!requiresLogin) {
             chain.doFilter(request, response);
