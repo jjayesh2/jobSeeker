@@ -22,6 +22,8 @@ public class Job {
     private EmploymentType employmentType;
     private JobStatus status;
     private Instant createdAt;
+    private int applicantCount;
+    private int pendingCount;
 
     public long getId() {
         return id;
@@ -133,6 +135,22 @@ public class Job {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public int getApplicantCount() {
+        return applicantCount;
+    }
+
+    public void setApplicantCount(int applicantCount) {
+        this.applicantCount = applicantCount;
+    }
+
+    public int getPendingCount() {
+        return pendingCount;
+    }
+
+    public void setPendingCount(int pendingCount) {
+        this.pendingCount = pendingCount;
     }
 
     public String getFormattedSalaryRange() {

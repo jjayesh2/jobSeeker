@@ -13,7 +13,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +46,39 @@ public class JobDao {
 
     private static final String SQL_FIND_LATEST_PUBLISHED =
             BASE_SELECT + "WHERE j.status = 'PUBLISHED' ORDER BY j.created_at DESC, j.id DESC LIMIT ?";
+
+    private static final String SQL_FIND_BY_ID =
+            BASE_SELECT + "WHERE j.id = ? LIMIT 1";
+
+    private static final String SQL_FIND_BY_RECRUITER =
+            "SELECT j.id, j.recruiter_id, j.title, j.description, j.location, "
+            + "j.salary_min, j.salary_max, j.employment_type, j.status, j.created_at, "
+            + "rp.company_name, rp.company_website, rp.company_location, rp.company_description, "
+            + "COUNT(a.id) AS applicant_count, "
+            + "COALESCE(SUM(CASE WHEN a.status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_count "
+            + "FROM jobs j "
+            + "INNER JOIN recruiter_profiles rp ON j.recruiter_id = rp.user_id "
+            + "LEFT JOIN applications a ON a.job_id = j.id "
+            + "WHERE j.recruiter_id = ? "
+            + "GROUP BY j.id, j.recruiter_id, j.title, j.description, j.location, "
+            + "j.salary_min, j.salary_max, j.employment_type, j.status, j.created_at, "
+            + "rp.company_name, rp.company_website, rp.company_location, rp.company_description "
+            + "ORDER BY j.created_at DESC, j.id DESC";
+
+    private static final String SQL_INSERT_JOB =
+            "INSERT INTO jobs (recruiter_id, title, description, location, salary_min, salary_max, employment_type, status) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String SQL_UPDATE_JOB =
+            "UPDATE jobs SET title = ?, description = ?, location = ?, "
+            + "salary_min = ?, salary_max = ?, employment_type = ?, status = ? "
+            + "WHERE id = ? AND recruiter_id = ?";
+
+    private static final String SQL_UPDATE_STATUS =
+            "UPDATE jobs SET status = ? WHERE id = ? AND recruiter_id = ?";
+
+    private static final String SQL_DELETE_JOB =
+            "DELETE FROM jobs WHERE id = ? AND recruiter_id = ?";
 
     public PagedResult<Job> searchPublishedJobs(JobSearchCriteria criteria) {
         StringBuilder whereClause = new StringBuilder("WHERE j.status = 'PUBLISHED' ");
@@ -137,6 +172,121 @@ public class JobDao {
         } catch (SQLException ex) {
             LOGGER.log(Level.SEVERE, "Failed loading latest jobs.", ex);
             throw new DataAccessException("Unable to load featured jobs right now.", ex);
+        }
+    }
+
+    public Optional<Job> findById(long jobId) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+            ps.setLong(1, jobId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed loading job by ID.", ex);
+            throw new DataAccessException("Unable to load job details right now.", ex);
+        }
+    }
+
+    public List<Job> findByRecruiterId(long recruiterId) {
+        List<Job> jobs = new ArrayList<>();
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_RECRUITER)) {
+            ps.setLong(1, recruiterId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Job job = mapRow(rs);
+                    job.setApplicantCount(rs.getInt("applicant_count"));
+                    job.setPendingCount(rs.getInt("pending_count"));
+                    jobs.add(job);
+                }
+            }
+            return jobs;
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed loading recruiter jobs.", ex);
+            throw new DataAccessException("Unable to load your job postings right now.", ex);
+        }
+    }
+
+    public long insertJob(Job job) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_INSERT_JOB, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, job.getRecruiterId());
+            ps.setString(2, job.getTitle());
+            ps.setString(3, job.getDescription());
+            ps.setString(4, job.getLocation());
+            bindNullableDecimal(ps, 5, job.getSalaryMin());
+            bindNullableDecimal(ps, 6, job.getSalaryMax());
+            ps.setString(7, job.getEmploymentType().name());
+            ps.setString(8, job.getStatus().name());
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    long id = keys.getLong(1);
+                    job.setId(id);
+                    return id;
+                }
+                throw new DataAccessException("Could not retrieve new job ID.", new SQLException("Missing generated key"));
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed creating job posting.", ex);
+            throw new DataAccessException("Unable to create job posting right now.", ex);
+        }
+    }
+
+    public void updateJob(Job job) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_JOB)) {
+            ps.setString(1, job.getTitle());
+            ps.setString(2, job.getDescription());
+            ps.setString(3, job.getLocation());
+            bindNullableDecimal(ps, 4, job.getSalaryMin());
+            bindNullableDecimal(ps, 5, job.getSalaryMax());
+            ps.setString(6, job.getEmploymentType().name());
+            ps.setString(7, job.getStatus().name());
+            ps.setLong(8, job.getId());
+            ps.setLong(9, job.getRecruiterId());
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed updating job posting.", ex);
+            throw new DataAccessException("Unable to update job posting right now.", ex);
+        }
+    }
+
+    public void updateJobStatus(long jobId, long recruiterId, JobStatus status) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_STATUS)) {
+            ps.setString(1, status.name());
+            ps.setLong(2, jobId);
+            ps.setLong(3, recruiterId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed updating job status.", ex);
+            throw new DataAccessException("Unable to change job status right now.", ex);
+        }
+    }
+
+    public void deleteJob(long jobId, long recruiterId) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_DELETE_JOB)) {
+            ps.setLong(1, jobId);
+            ps.setLong(2, recruiterId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed deleting job posting.", ex);
+            throw new DataAccessException("Unable to delete job posting right now.", ex);
+        }
+    }
+
+    private void bindNullableDecimal(PreparedStatement ps, int index, BigDecimal val) throws SQLException {
+        if (val != null) {
+            ps.setBigDecimal(index, val);
+        } else {
+            ps.setNull(index, Types.DECIMAL);
         }
     }
 
