@@ -9,17 +9,7 @@
     <link rel="stylesheet" href="<c:url value='/assets/css/style.css'/>">
 </head>
 <body>
-    <header class="navbar">
-        <div class="nav-container">
-            <a class="brand" href="<c:url value='/'/>">Job<span>Connect</span></a>
-            <nav class="nav-links">
-                <a href="<c:url value='/'/>">Home</a>
-                <a href="<c:url value='/register'/>">Register</a>
-                <a href="<c:url value='/verify-otp'/>">Verify OTP</a>
-                <a href="<c:url value='/db-test'/>">DB Connection Test</a>
-            </nav>
-        </div>
-    </header>
+    <jsp:include page="/WEB-INF/views/fragments/navbar.jsp"/>
 
     <section class="parallax-hero">
         <div class="hero-inner">
