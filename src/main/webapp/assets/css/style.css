@@ -251,6 +251,42 @@ body {
     border: 1px solid #fca5a5;
 }
 
+.status-info {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+}
+
+.btn-secondary {
+    background: #f1f5f9;
+    color: var(--ink);
+    border: 1px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.otp-input {
+    letter-spacing: 0.35em;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.resend-box {
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.resend-box p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
 .detail-table {
     width: 100%;
     border-collapse: collapse;

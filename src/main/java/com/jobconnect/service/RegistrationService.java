@@ -6,6 +6,7 @@ import com.jobconnect.exception.DataAccessException;
 import com.jobconnect.exception.DuplicateEmailException;
 import com.jobconnect.exception.InvalidInputException;
 import com.jobconnect.model.AccountStatus;
+import com.jobconnect.model.OtpPurpose;
 import com.jobconnect.model.Role;
 import com.jobconnect.model.User;
 import com.jobconnect.util.PasswordUtil;
@@ -24,13 +25,15 @@ public class RegistrationService {
     private static final Logger LOGGER = Logger.getLogger(RegistrationService.class.getName());
 
     private final UserDao userDao;
+    private final OtpService otpService;
 
     public RegistrationService() {
-        this.userDao = new UserDao();
+        this(new UserDao(), new OtpService());
     }
 
-    public RegistrationService(UserDao userDao) {
+    public RegistrationService(UserDao userDao, OtpService otpService) {
         this.userDao = userDao;
+        this.otpService = otpService;
     }
 
     /**
@@ -76,6 +79,8 @@ public class RegistrationService {
                 } else {
                     userDao.insertRecruiterProfile(conn, userId, fullName + " Company");
                 }
+
+                otpService.createAndSendOtpInTransaction(conn, newUser, OtpPurpose.REGISTRATION);
 
                 conn.commit();
                 LOGGER.log(Level.INFO, "Registered new {0} account (PENDING) with userId={1}",

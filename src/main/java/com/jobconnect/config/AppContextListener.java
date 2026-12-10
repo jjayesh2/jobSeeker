@@ -1,7 +1,9 @@
 package com.jobconnect.config;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.SessionCookieConfig;
 import jakarta.servlet.annotation.WebListener;
 
 import java.util.logging.Level;
@@ -17,12 +19,21 @@ public class AppContextListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
+        configureSessionCookies(sce.getServletContext());
         try {
             DataSourceConfig.init();
         } catch (Exception ex) {
             // Log concisely without secrets; /db-test will display a friendly configuration hint
             LOGGER.log(Level.WARNING, "Database pool initialization deferred: {0}", ex.getMessage());
         }
+    }
+
+    private void configureSessionCookies(ServletContext context) {
+        SessionCookieConfig cookieConfig = context.getSessionCookieConfig();
+        cookieConfig.setHttpOnly(true);
+        boolean secureCookies = Boolean.parseBoolean(EnvConfig.getOptional(EnvConfig.COOKIE_SECURE, "false"));
+        cookieConfig.setSecure(secureCookies);
+        cookieConfig.setAttribute("SameSite", "Lax");
     }
 
     @Override

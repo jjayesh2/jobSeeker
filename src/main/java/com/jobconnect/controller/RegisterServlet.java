@@ -55,11 +55,12 @@ public class RegisterServlet extends HttpServlet {
             User created = registrationService.register(fullName, email, password, confirmPassword, role);
 
             HttpSession session = request.getSession(true);
-            session.setAttribute(FLASH_SUCCESS,
-                    "Account created for " + created.getEmail()
-                    + " (Status: " + created.getStatus() + "). Email OTP verification will activate it in Step 5.");
+            session.setAttribute("pendingVerificationEmail", created.getEmail());
+            session.setAttribute("flashOtpInfo",
+                    "Account created! We sent a 6-digit verification code to " + created.getEmail()
+                    + ". Enter it below within 5 minutes to activate your account.");
 
-            response.sendRedirect(request.getContextPath() + "/register");
+            response.sendRedirect(request.getContextPath() + "/verify-otp");
         } catch (JobConnectException ex) {
             response.setStatus(ex.getHttpStatus());
             request.setAttribute("errorMessage", ex.getMessage());

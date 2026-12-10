@@ -14,8 +14,9 @@
             <a class="brand" href="<c:url value='/'/>">Job<span>Connect</span></a>
             <nav class="nav-links">
                 <a href="<c:url value='/'/>">Home</a>
-                <a href="<c:url value='/db-test'/>">DB Connection Test</a>
                 <a href="<c:url value='/register'/>">Register</a>
+                <a href="<c:url value='/verify-otp'/>">Verify OTP</a>
+                <a href="<c:url value='/db-test'/>">DB Connection Test</a>
             </nav>
         </div>
     </header>

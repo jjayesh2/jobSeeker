@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -43,6 +44,20 @@ public class UserDao {
 
     private static final String SQL_INSERT_RECRUITER_PROFILE =
             "INSERT INTO recruiter_profiles (user_id, company_name) VALUES (?, ?)";
+
+    private static final String SQL_ACTIVATE_USER =
+            "UPDATE users SET status = 'ACTIVE' WHERE id = ?";
+
+    private static final String SQL_FIND_BY_ID =
+            "SELECT id, full_name, email, password_hash, role, status, "
+            + "failed_login_attempts, locked_until, created_at "
+            + "FROM users WHERE id = ? LIMIT 1";
+
+    private static final String SQL_RECORD_FAILED_LOGIN =
+            "UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?";
+
+    private static final String SQL_RESET_LOGIN_FAILURES =
+            "UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?";
 
     /**
      * Checks whether an email address already exists using an active transaction Connection.
@@ -137,6 +152,63 @@ public class UserDao {
         } catch (SQLException ex) {
             LOGGER.log(Level.SEVERE, "Failed creating initial recruiter profile.", ex);
             throw new DataAccessException("Unable to initialize recruiter profile.", ex);
+        }
+    }
+
+    /**
+     * Marks a PENDING user account as ACTIVE inside the OTP verification transaction.
+     */
+    public void activateUser(Connection conn, long userId) {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_ACTIVATE_USER)) {
+            ps.setLong(1, userId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed activating user account.", ex);
+            throw new DataAccessException("Unable to activate account right now.", ex);
+        }
+    }
+
+    public Optional<User> findById(long userId) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_ID)) {
+            ps.setLong(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed finding user by ID.", ex);
+            throw new DataAccessException("Unable to load account details right now.", ex);
+        }
+    }
+
+    public void recordFailedLogin(long userId, int failedAttempts, Instant lockedUntil) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_RECORD_FAILED_LOGIN)) {
+            ps.setInt(1, failedAttempts);
+            if (lockedUntil != null) {
+                ps.setTimestamp(2, Timestamp.from(lockedUntil));
+            } else {
+                ps.setNull(2, java.sql.Types.TIMESTAMP);
+            }
+            ps.setLong(3, userId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed recording login failure count.", ex);
+            throw new DataAccessException("Unable to process login right now.", ex);
+        }
+    }
+
+    public void resetLoginFailures(long userId) {
+        try (Connection conn = DataSourceConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_RESET_LOGIN_FAILURES)) {
+            ps.setLong(1, userId);
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, "Failed resetting login failure count.", ex);
+            throw new DataAccessException("Unable to process login right now.", ex);
         }
     }
 
