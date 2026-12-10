@@ -6,10 +6,10 @@
 --   3. Common normalized skills
 --   4. Sample jobs (PUBLISHED and DRAFT)
 --
--- NOTE ON PASSWORDS:
---   The password_hash values below are placeholders until Step 2/Step 6 when
---   we add the BCrypt library (at.favre.lib:bcrypt) and generate real $2a$12$
---   hashes for these seeded accounts.
+-- NOTE ON LOCAL DEV PASSWORDS:
+--   Default local dev passwords (change immediately if deploying publicly):
+--     admin@jobconnect.local   -> Admin@12345
+--     recruiter@techcorp.local -> Recruiter@12345
 -- ============================================================================
 
 USE jobconnect;
@@ -19,7 +19,7 @@ INSERT IGNORE INTO users (full_name, email, password_hash, role, status)
 VALUES (
     'System Administrator',
     'admin@jobconnect.local',
-    '$2a$12$PLACEHOLDER.HASH.WILL.BE.GENERATED.IN.STEP.2.OR.6',
+    '$2a$12$FKKcwRhj.ykP8YuWBiQsXeOA2p7bTk28vxYtxyf.yDGgGFwdWo1vO',
     'ADMIN',
     'ACTIVE'
 );
@@ -29,7 +29,7 @@ INSERT IGNORE INTO users (full_name, email, password_hash, role, status)
 VALUES (
     'Aarav Mehta',
     'recruiter@techcorp.local',
-    '$2a$12$PLACEHOLDER.HASH.WILL.BE.GENERATED.IN.STEP.2.OR.6',
+    '$2a$12$MqpW3uJjnrusubEqN9LGB.e4JNxmZc8mYF98DFPwGTyJQLAWRoneK',
     'RECRUITER',
     'ACTIVE'
 );
