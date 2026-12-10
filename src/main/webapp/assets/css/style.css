@@ -279,6 +279,114 @@ body {
     background: var(--surface);
 }
 
+/* Auth & Form Cards */
+.auth-wrapper {
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.form-header {
+    margin-bottom: 1.5rem;
+}
+
+.form-header h1 {
+    font-size: 1.7rem;
+    margin-bottom: 0.35rem;
+}
+
+.form-header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.helper-text {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.role-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.role-option:hover {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+
+.role-option input[type="radio"] {
+    margin-top: 0.2rem;
+}
+
+.role-title {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.role-desc {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.btn-block {
+    width: 100%;
+    text-align: center;
+}
+
+@media (max-width: 540px) {
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Mobile parallax fallback for smooth rendering */
 @media (max-width: 768px) {
     .parallax-hero,
