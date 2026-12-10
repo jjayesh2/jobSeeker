@@ -1,0 +1,48 @@
+# Environment variables & secrets (NEVER commit real credentials)
+.env
+*.env
+.env.*
+secrets/
+*.key
+*.pem
+*.p12
+
+# Local resume uploads (stored outside webapp, never commit user files)
+uploads/
+resumes/
+
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.bak
+
+# OS files
+Thumbs.db
+.DS_Store
+
+.smarttomcat/
+
+.smarttomcat/
