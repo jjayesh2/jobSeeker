@@ -12,6 +12,12 @@
                         <a href="<c:url value='/seeker/profile'/>">Profile &amp; Resume</a>
                         <a href="<c:url value='/seeker/applications'/>">My Applications</a>
                     </c:if>
+                    <c:if test="${sessionScope.currentUser.role == 'RECRUITER'}">
+                        <a href="<c:url value='/recruiter/jobs/new'/>">Post Job</a>
+                        <a href="<c:url value='/recruiter/jobs'/>">My Jobs</a>
+                        <a href="<c:url value='/recruiter/applicants'/>">Applicants</a>
+                        <a href="<c:url value='/recruiter/company'/>">Company</a>
+                    </c:if>
                     <span class="role-pill"><c:out value="${sessionScope.currentUser.role}"/></span>
                     <span class="nav-user-name"><c:out value="${sessionScope.currentUser.fullName}"/></span>
                     <form class="nav-logout-form" method="post" action="<c:url value='/logout'/>">

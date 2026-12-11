@@ -516,6 +516,92 @@ main {
     color: var(--error-ink);
 }
 
+.job-status-PUBLISHED {
+    background: var(--success-bg);
+    color: var(--success-ink);
+}
+
+.job-status-DRAFT {
+    background: var(--warning-bg);
+    color: var(--warning-ink);
+}
+
+.job-status-CLOSED {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+}
+
+.btn-shortlist {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
+
+.btn-shortlist:hover {
+    background: #bae6fd;
+}
+
+.btn-accept {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.btn-accept:hover {
+    background: #bbf7d0;
+}
+
+.btn-reject {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.btn-reject:hover {
+    background: #fecaca;
+}
+
+.applicant-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.applicant-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: var(--shadow);
+}
+
+.applicant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.cover-note-box {
+    background: var(--surface-soft);
+    border-left: 3px solid var(--primary);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0.8rem 0;
+}
+
 .skill-tags {
     display: flex;
     flex-wrap: wrap;
